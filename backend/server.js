@@ -1,21 +1,19 @@
-import "dotenv/config.js"
-import mongoose from "mongoose";
-import app from "./src/app.js";
+import 'dotenv/config';
+import app from './src/app.js';
+import { connectDB } from './src/config/db.js';
 
 const PORT = process.env.PORT || 3000;
 
-async function llamadaMongo() {
-    try {
-        await mongoose.connect(process.env.MONGO_URI);
-        console.log("Se ha conectado a MONGODB");
-        app.listen(PORT, () => {
-            console.log((`Servidor a la escucha en ${PORT}`));
-        })
-
-    } catch (error) {
-        console.error("No está conectado a MongoDB", error.message);
-        process.exit(1)
-    }
+async function start() {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`Servidor escuchando en http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Error al conectar con MongoDB:', error.message);
+    process.exit(1);
+  }
 }
 
-llamadaMongo()
+start();
