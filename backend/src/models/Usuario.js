@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import bcrypt from "bcryptjs";
 
 const usuarioSchema = new mongoose.Schema(
     {
@@ -36,6 +37,22 @@ const usuarioSchema = new mongoose.Schema(
     },
     { timestamps: true } //activa las marcas de tiempo (fecha y hora) automáticas
 );
+
+usuarioSchema.pre('save', async function () { //si la pass no cambia, no la cifra de nuevo y esto se ejecuta antes de guardar (presave)
+  if (!this.isModified('password')) return;
+  this.password = await bcrypt.hash(this.password, 10); //el 10 es un salt, un dato aleatorio que se mezcla con la contraseña y es el valor más habitual
+});
+
+usuarioSchema.methods.compararPassword = function (password) { //compara la contraseña escrita con el hash guardado (no se puede arrow function porque no funciona con this)
+  return bcrypt.compare(password, this.password);
+};
+
+usuarioSchema.set('toJSON', { //cuando se convierte a JSON,se elimina la contraseña, así el hash no se filtra ni por error
+  transform: (doc, ret) => {
+    delete ret.password;
+    return ret;
+  },
+});
 
 
 export default mongoose.model('Usuario', usuarioSchema);
